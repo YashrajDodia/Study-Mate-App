@@ -1,0 +1,403 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import '../../../core/theme/app_colors.dart';
+import '../controllers/pomodoro_controller.dart';
+
+class PomodoroView extends StatelessWidget {
+  const PomodoroView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final pomodoroController = Get.find<PomodoroController>();
+
+    return Scaffold(
+      backgroundColor: AppColors.backgroundDark,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.darkBackgroundGradient,
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              // Header
+              _buildHeader().animate().slideY(
+                begin: -0.3,
+                duration: const Duration(milliseconds: 600),
+              ),
+
+              // Main Timer Section
+              Expanded(
+                child: Obx(() => _buildTimerSection(pomodoroController)).animate().scale(
+                  begin: const Offset(0.8, 0.8),
+                  delay: const Duration(milliseconds: 300),
+                  duration: const Duration(milliseconds: 800),
+                  curve: Curves.easeOut,
+                ),
+              ),
+
+              // Control Panel
+              _buildControlPanel(pomodoroController).animate().slideY(
+                begin: 0.3,
+                delay: const Duration(milliseconds: 600),
+                duration: const Duration(milliseconds: 600),
+              ),
+
+              const SizedBox(height: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: () => Get.back(),
+            icon: const Icon(
+              Icons.arrow_back,
+              color: AppColors.textLight,
+              size: 24,
+            ),
+          ),
+          const Spacer(),
+          const Text(
+            'Focus Session',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textLight,
+            ),
+          ),
+          const Spacer(),
+          IconButton(
+            onPressed: () => _showSettings(),
+            icon: const Icon(
+              Icons.settings,
+              color: AppColors.textLight,
+              size: 24,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTimerSection(PomodoroController controller) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // Current Task Info
+          if (controller.currentTask != null) ...[
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 40),
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.2),
+                  width: 1,
+                ),
+              ),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.task_alt,
+                    color: Colors.white70,
+                    size: 24,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    controller.currentTask!.title,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Pomodoro ${controller.currentTask!.pomodorosCompleted + 1}/${controller.currentTask!.pomodoroGoal}',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 40),
+          ],
+
+          // Session Type
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            decoration: BoxDecoration(
+              color: controller.currentSessionColor.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: controller.currentSessionColor.withOpacity(0.5),
+                width: 2,
+              ),
+            ),
+            child: Text(
+              controller.currentSessionName.toUpperCase(),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: controller.currentSessionColor,
+                letterSpacing: 1.2,
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 40),
+
+          // Timer Circle
+          Container(
+            width: 280,
+            height: 280,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withOpacity(0.3),
+                width: 6,
+              ),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Progress Circle
+                SizedBox(
+                  width: 268,
+                  height: 268,
+                  child: CircularProgressIndicator(
+                    value: controller.progress,
+                    strokeWidth: 12,
+                    backgroundColor: Colors.white.withOpacity(0.2),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      controller.currentSessionColor,
+                    ),
+                  ),
+                ),
+
+                // Time Display
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      controller.formattedTime,
+                      style: const TextStyle(
+                        fontSize: 48,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      controller.getMotivationalMessage(),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Colors.white70,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 40),
+
+          // Next Session Info
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              controller.getNextSessionInfo(),
+              style: const TextStyle(
+                fontSize: 14,
+                color: Colors.white70,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildControlPanel(PomodoroController controller) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.2),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        children: [
+          // Main Control Buttons
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Skip Button
+              Obx(() => IconButton(
+                    onPressed: controller.isIdle ? null : controller.skipCurrentSession,
+                    icon: Icon(
+                      Icons.skip_next,
+                      color: controller.isIdle 
+                          ? Colors.white30 
+                          : Colors.white70,
+                      size: 32,
+                    ),
+                  )),
+
+              const SizedBox(width: 30),
+
+              // Main Play/Pause Button
+              Obx(() => GestureDetector(
+                    onTap: () {
+                      if (controller.isRunning) {
+                        controller.pauseTimer();
+                      } else if (controller.isPaused) {
+                        controller.resumeTimer();
+                      } else {
+                        controller.startTimer();
+                      }
+                    },
+                    child: Container(
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: controller.currentSessionColor,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: controller.currentSessionColor.withOpacity(0.4),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        controller.isRunning
+                            ? Icons.pause
+                            : Icons.play_arrow,
+                        color: Colors.white,
+                        size: 40,
+                      ),
+                    ),
+                  )),
+
+              const SizedBox(width: 30),
+
+              // Stop Button
+              Obx(() => IconButton(
+                    onPressed: controller.isIdle ? null : controller.stopTimer,
+                    icon: Icon(
+                      Icons.stop,
+                      color: controller.isIdle 
+                          ? Colors.white30 
+                          : Colors.white70,
+                      size: 32,
+                    ),
+                  )),
+            ],
+          ),
+
+          const SizedBox(height: 20),
+
+          // Session Stats
+          Obx(() => Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _buildStatItem(
+                    'Completed',
+                    '${controller.completedPomodoros}',
+                    Icons.check_circle_outline,
+                  ),
+                  Container(
+                    width: 1,
+                    height: 40,
+                    color: Colors.white.withOpacity(0.3),
+                  ),
+                  _buildStatItem(
+                    'Total Sessions',
+                    '${controller.totalSessions}',
+                    Icons.timeline,
+                  ),
+                  Container(
+                    width: 1,
+                    height: 40,
+                    color: Colors.white.withOpacity(0.3),
+                  ),
+                  _buildStatItem(
+                    'Focus Time',
+                    '${controller.totalFocusTime}min',
+                    Icons.timer_outlined,
+                  ),
+                ],
+              )),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatItem(String label, String value, IconData icon) {
+    return Column(
+      children: [
+        Icon(
+          icon,
+          color: Colors.white70,
+          size: 20,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            color: Colors.white70,
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _showSettings() {
+    Get.snackbar(
+      'Settings',
+      'Pomodoro settings will be available soon!',
+      backgroundColor: AppColors.primary,
+      colorText: Colors.white,
+      duration: const Duration(seconds: 2),
+    );
+  }
+}
