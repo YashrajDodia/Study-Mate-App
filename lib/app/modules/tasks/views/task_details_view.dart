@@ -11,7 +11,7 @@ class TaskDetailsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Task task = Get.arguments as Task;
+    final Task initialTask = Get.arguments as Task;
     final taskController = Get.find<TaskController>();
     final pomodoroController = Get.find<PomodoroController>();
 
@@ -42,33 +42,49 @@ class TaskDetailsView extends StatelessWidget {
         //   ),
         // ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Task Header Card
-            _buildHeaderCard(task),
+      body: Obx(() {
+        // Get the current task from the controller to ensure reactivity
+        final currentTask = taskController.allTasks
+            .firstWhereOrNull((task) => task.id == initialTask.id);
+        
+        // If task is not found (deleted), navigate back
+        if (currentTask == null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            Get.back();
+          });
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          );
+        }
 
-            const SizedBox(height: 16),
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Task Header Card
+              _buildHeaderCard(currentTask),
 
-            // Progress Card
-            _buildProgressCard(task),
+              const SizedBox(height: 16),
 
-            const SizedBox(height: 16),
+              // Progress Card
+              _buildProgressCard(currentTask),
 
-            // Details Card
-            _buildDetailsCard(task),
+              const SizedBox(height: 16),
 
-            const SizedBox(height: 16),
+              // Details Card
+              _buildDetailsCard(currentTask),
 
-            // Actions Card
-            _buildActionsCard(task, taskController, pomodoroController),
+              const SizedBox(height: 16),
 
-            const SizedBox(height: 20),
-          ],
-        ),
-      ),
+              // Actions Card
+              _buildActionsCard(currentTask, taskController, pomodoroController),
+
+              const SizedBox(height: 20),
+            ],
+          ),
+        );
+      }),
     );
   }
 
