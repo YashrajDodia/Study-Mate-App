@@ -39,7 +39,7 @@ class ProgressView extends StatelessWidget {
           }
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
             child: Column(
               children: [
                 // Overview Card
@@ -112,8 +112,11 @@ class ProgressView extends StatelessWidget {
                 
                 const SizedBox(height: 20),
                 
-                // Recent Activity
+                // Recent Activity (Quick Stats)
                 _buildRecentActivityCard(taskController).animate().slideY(delay: 600.ms, duration: 600.ms),
+                
+                // Safe area padding for mobile navigation bars
+                SizedBox(height: MediaQuery.of(context).padding.bottom + 20),
               ],
             ),
           );

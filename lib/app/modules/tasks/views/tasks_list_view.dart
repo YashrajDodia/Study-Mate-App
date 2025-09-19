@@ -161,12 +161,22 @@ class _TasksListViewState extends State<TasksListView> {
               final tasks = taskController.filteredTasks;
 
               if (tasks.isEmpty) {
-                return _buildEmptyState(taskController);
+                return Padding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.of(context).padding.bottom + 20,
+                  ),
+                  child: _buildEmptyState(taskController),
+                );
               }
 
               return AnimationLimiter(
                 child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    0,
+                    16,
+                    MediaQuery.of(context).padding.bottom + 20,
+                  ),
                   itemCount: tasks.length,
                   itemBuilder: (context, index) {
                     final task = tasks[index];
@@ -499,7 +509,12 @@ class _TasksListViewState extends State<TasksListView> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.fromLTRB(
+          24,
+          24,
+          24,
+          MediaQuery.of(context).padding.bottom + 24,
+        ),
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.only(

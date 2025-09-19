@@ -109,15 +109,13 @@ class AboutUsView extends StatelessWidget {
               const SizedBox(height: 20),
               _buildSectionTitle("About ASWDC"),
               const SizedBox(height: 12),
-              _buildInfoCard({
-                "ASWDC": "Application, Software and Website Development Center @ Darshan University.",
-                "Purpose": "To bridge the gap between university curriculum and industry demands. Students learn cutting-edge technologies, develop real-world applications, and experience a professional environment under the guidance of industry experts and faculty members.",
-              }),
+              _buildASWDCWithLogoCard(),
               const SizedBox(height: 20),
               _buildSectionTitle("Contact Us"),
               const SizedBox(height: 12),
               _buildContactCard(),
               const SizedBox(height: 30),
+              // Footer Details
               _buildFooter(),
               const SizedBox(height: 20),
             ],
@@ -237,6 +235,8 @@ class AboutUsView extends StatelessWidget {
             const SizedBox(height: 20),
             _buildSocialAction(Icons.apps, "More Apps", "https://play.google.com/store/apps/developer?id=Darshan+University"),
             const SizedBox(height: 12),
+            _buildSocialAction(Icons.star_rate, "Rate Us", "https://play.google.com/store/apps/details?id=com.darshan.studymate"),
+            const SizedBox(height: 12),
             _buildSocialAction(Icons.feedback, "Give Us Feedback", "mailto:aswdc@darshan.ac.in?subject=StudyMate App Feedback&body=Hello, I would like to share the following feedback about StudyMate app:"),
           ],
         ),
@@ -320,49 +320,149 @@ class AboutUsView extends StatelessWidget {
     );
   }
 
+  Widget _buildASWDCWithLogoCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // DU Logo at the beginning - Full Width
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.asset(
+              'assets/du_logo/du_app_logo.png',
+              width: double.infinity,
+              height: 80,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) {
+                // Fallback to university icon if image fails to load
+                return Container(
+                  width: double.infinity,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withOpacity(0.05),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.account_balance,
+                      size: 40,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 20),
+          // ASWDC Information
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "ASWDC:",
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                  fontSize: 15,
+                ),
+              ),
+              SizedBox(height: 4),
+              Text(
+                "Application, Software and Website Development Center @ Darshan University.",
+                style: TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 14,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Our Mission:",
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                  fontSize: 15,
+                ),
+              ),
+              SizedBox(height: 4),
+              Text(
+                "To bridge the gap between university curriculum and industry demands. Students learn cutting-edge technologies, develop real-world applications, and experience a professional environment under the guidance of industry experts and faculty members.",
+                style: TextStyle(
+                  color: AppColors.textDark,
+                  fontSize: 14,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildFooter() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: const Column(
-        children: [
-          Text(
-            "© 2025 Darshan University",
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-              fontSize: 16,
+      child: const Center(
+        child: Column(
+          children: [
+            Text(
+              "© 2025 Darshan University",
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.textDark,
+                fontSize: 16,
+              ),
             ),
-          ),
-          SizedBox(height: 4),
-          Text(
-            "All Rights Reserved - Privacy Policy",
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 12,
+            SizedBox(height: 4),
+            Text(
+              "All Rights Reserved - Privacy Policy",
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
             ),
-          ),
-          SizedBox(height: 8),
-          Text(
-            "Made with ❤️ in India",
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+            SizedBox(height: 8),
+            Text(
+              "Made with ❤️ in India",
+              style: TextStyle(
+                color: AppColors.textDark,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
