@@ -14,6 +14,8 @@ import 'app/modules/tasks/views/task_details_view.dart';
 import 'app/modules/pomodoro/views/pomodoro_view.dart';
 import 'app/modules/progress/views/progress_view.dart';
 import 'app/modules/about/views/about_us_view.dart';
+import 'app/modules/splash/views/splash_view.dart';
+import 'app/modules/splash/bindings/splash_binding.dart';
 import 'app/routes/app_routes.dart';
 
 void main() async {
@@ -51,8 +53,13 @@ class StudyMateApp extends StatelessWidget {
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.system,
       debugShowCheckedModeBanner: false,
-      initialRoute: AppRoutes.home,
+      initialRoute: AppRoutes.splash,
       getPages: [
+        GetPage(
+          name: AppRoutes.splash,
+          page: () => const SplashView(),
+          binding: SplashBinding(),
+        ),
         GetPage(
           name: AppRoutes.home,
           page: () => const HomeView(),

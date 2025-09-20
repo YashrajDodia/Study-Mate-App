@@ -1,6 +1,7 @@
 abstract class AppRoutes {
   // Main navigation routes
   static const String initial = '/';
+  static const String splash = '/splash';
   static const String home = '/home';
   static const String tasks = '/tasks';
   static const String pomodoro = '/pomodoro';
